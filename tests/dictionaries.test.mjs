@@ -283,6 +283,17 @@ test('literal dotted keys, prototype names and nested keys remain distinct', () 
     1,
   )
 })
+test('bidi control characters are escaped while Arabic keys remain readable and distinct', () => {
+  const source = { menu: { 'سعر': 'Price', 'a\u202eb': 'One', 'a\\u202eb': 'Two' } }
+  const r = compare(source, {})
+  assert.equal(r.items.length, 3)
+  assert(r.items.every((i) => i.reason === 'Missing key' && i.key.startsWith('menu › ')))
+  const keys = r.items.map((i) => i.key)
+  assert(keys.includes('menu › سعر'))
+  assert(keys.every((k) => !k.includes('\u202e')))
+  assert(keys.includes('menu › "a\\u202eb"'))
+  assert.equal(new Set(keys).size, 3)
+})
 
 test('local comparison rejects malformed JSON and clears stale file output', async (t) => {
   const { createServer } = await import('../server.mjs')
