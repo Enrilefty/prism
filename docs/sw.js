@@ -1,5 +1,5 @@
 // Generated cache ID. Run node scripts/sync-pwa.mjs after changing the shell.
-const version = '48136732bce33361'
+const version = 'ca736c7085badabb'
 const scope = self.registration.scope
 const prefix = 'prism-checkout:' + scope + ':'
 const cacheName = prefix + version

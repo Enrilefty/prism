@@ -18,6 +18,10 @@ Prism compares simple named fields such as `{amount:,.2f}` and `{count:04d}`. It
 
 This check covers ASCII identifiers with an optional sign, width, comma or underscore grouping and precision, followed by `d`, `f`, `e`, `E`, `g`, `G` or `%`. Review nested format expressions such as `{amount:{precision}f}` manually.
 
+## .NET numeric fields
+
+Prism checks indexed number and currency fields such as `{0:N2}` and `{1:C}`. They can move in a translation, but dropping a field or changing its index, format or precision triggers a review. Doubled braces in `{{0:N2}}` mark literal text. Check alignment and custom formats manually.
+
 ## Use with your app
 
 Run `node scripts/check-translations.mjs path/to/en.json path/to/de.json`. The first file defines expected structure. Both must be UTF-8 JSON objects, at most 1 MiB each. Duplicate keys, oversized files, invalid input and unreadable files exit 2 and write an error to stderr. Use repository-owned regular files.
