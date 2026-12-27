@@ -177,6 +177,26 @@ test('Python named numeric fields preserve names, format and multiplicity', () =
     assert.equal(result.items.some((i) => i.reason === 'Review placeholder differences'), expected, source)
   }
 })
+test('.NET indexed numeric fields preserve index, format and multiplicity', () => {
+  const samples = [
+    ['Total {0:N2}', 'Total dû', true],
+    ['Total {0:N2}', 'Total dû {0:N2}', false],
+    ['{0:N2}', '{1:N2}', true],
+    ['{0:N2}', '{0:N3}', true],
+    ['{0:N2}', '{0:C2}', true],
+    ['{0:N2} for {1:C}', '{1:C} pour {0:N2}', false],
+    ['{12:c} + {12:c}', '{12:c}', true],
+    ['{0:n2}', 'Montant', true],
+    ['{{0:N2}}', 'Literal', false],
+    ['{{{0:N2}}}', 'Literal', true],
+    ['Price {0:N2}', 'Prix {{0:N2}}', true],
+    ['{0:N2} {amount:.2f}', '{amount:.2f} {0:N2}', false],
+  ]
+  for (const [source, translation, expected] of samples) {
+    const result = compare({ msg: source }, { msg: translation })
+    assert.equal(result.items.some((i) => i.reason === 'Review placeholder differences'), expected, source)
+  }
+})
 test('simple ICU short dates retain their argument name and multiplicity', () => {
   const samples = [
     ['Delivery {date, date, short}', 'Livraison', true],
