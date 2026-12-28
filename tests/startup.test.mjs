@@ -67,7 +67,11 @@ function start(t, port) {
   return child
 }
 
-test('occupied port does not launch an unrelated local page', { timeout: 12000 }, async (t) => {
+// Windows verifies Chromium before binding the port. Allow for a cold launch
+// and the single renderer retry without changing production timeouts.
+const startupTimeout = process.platform === 'win32' ? 45000 : 12000
+
+test('occupied port does not launch an unrelated local page', { timeout: startupTimeout }, async (t) => {
   const server = await bind(t)
   const child = start(t, server.address().port)
   let message = ''
@@ -79,7 +83,7 @@ test('occupied port does not launch an unrelated local page', { timeout: 12000 }
   assert.match(message, /already in use/)
 })
 
-test('CLI starts on requested port and shuts down', { timeout: 12000 }, async (t) => {
+test('CLI starts on requested port and shuts down', { timeout: startupTimeout }, async (t) => {
   const server = await bind(t)
   const port = server.address().port
   await new Promise((resolve) => server.close(resolve))
