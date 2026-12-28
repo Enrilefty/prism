@@ -122,7 +122,7 @@ For a site you control, replace the example domain in https://example.org/{lang}
 
 ### Check for clipped letter marks (main branch)
 
-A wrapped label can fit horizontally and still lose a vowel mark above or below the text. Prism compares the estimated ink on the first and last lines of simple labels with the clipping edges of the label and its ancestors. Treat `glyph-clip` as a prompt to inspect the screenshot. Try `line-height: 1.5`, more vertical padding or relaxing the overflow rule, then check the same text and font again. Complex formatting and incompatible font metrics can prevent an estimate.
+A wrapped label can fit horizontally and still lose a vowel mark above or below the text. Prism compares the estimated ink on the first and last lines of simple labels with the clipping edges of the label and its ancestors. For a single visual run with normal spacing and matching browser and canvas widths, it also checks the left and right edges. Try adding inline padding to protect overhanging glyphs. Treat `glyph-clip` as a prompt to inspect the screenshot. Try `line-height: 1.5`, more vertical padding or relaxing the overflow rule, then check the same text and font again. Complex formatting and incompatible font metrics can prevent an estimate.
 
 After setup, run `node scripts/ink-check.mjs` to compare normal and tight spacing on the bundled Tamil checkout offline. Each rendered font set has a local `reports/ink-*/` directory. Compare the current PNGs with the first-run `*-baseline.png` files. The diagnostic records actual font names in `metrics.json` for local review only. Keep those details private when sharing results.
 

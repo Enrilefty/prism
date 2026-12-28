@@ -152,6 +152,10 @@ async function inspect({ layout, accessibility, hints, rtl }) {
 
       let top = -Infinity,
         bottom = Infinity,
+        stopX = false,
+        stopY = false,
+        left = -Infinity,
+        right = Infinity,
         depth = 0
       for (let parent = el; parent && parent !== document.body; parent = parent.parentElement) {
         if (++depth > 32) return false
@@ -165,15 +169,27 @@ async function inspect({ layout, accessibility, hints, rtl }) {
         )
           return false
         if (s.display === 'inline' || s.display === 'contents') continue
-        if (s.overflowY === 'auto' || s.overflowY === 'scroll') break
-        if (s.overflowY !== 'hidden' && s.overflowY !== 'clip') continue
+        stopX ||= ['auto', 'scroll'].includes(s.overflowX)
+        stopY ||= ['auto', 'scroll'].includes(s.overflowY)
+        if (stopX && stopY) break
+        const clipX = !stopX && ['hidden', 'clip'].includes(s.overflowX)
+        const clipY = !stopY && ['hidden', 'clip'].includes(s.overflowY)
+        if (!clipX && !clipY) continue
         const rect = parent.getBoundingClientRect()
-        const margin = s.overflowY === 'clip' ? parseFloat(s.overflowClipMargin) : 0
-        if (!Number.isFinite(margin)) return false
-        top = Math.max(top, rect.top + parseFloat(s.borderTopWidth) - margin)
-        bottom = Math.min(bottom, rect.bottom - parseFloat(s.borderBottomWidth) + margin)
+        const mx = s.overflowX === 'clip' ? parseFloat(s.overflowClipMargin) : 0
+        const my = s.overflowY === 'clip' ? parseFloat(s.overflowClipMargin) : 0
+        if (!Number.isFinite(mx) || !Number.isFinite(my)) return false
+        if (clipX) {
+          left = Math.max(left, rect.left + parseFloat(s.borderLeftWidth) - mx)
+          right = Math.min(right, rect.right - parseFloat(s.borderRightWidth) + mx)
+        }
+        if (clipY) {
+          top = Math.max(top, rect.top + parseFloat(s.borderTopWidth) - my)
+          bottom = Math.min(bottom, rect.bottom - parseFloat(s.borderBottomWidth) + my)
+        }
       }
-      if (!Number.isFinite(top) || bottom <= top || remaining < node.length) return false
+      if ((!Number.isFinite(top) && !Number.isFinite(left)) ||
+          bottom <= top || right <= left || remaining < node.length) return false
       remaining -= node.length
       const range = document.createRange()
       let first, last
@@ -193,6 +209,7 @@ async function inspect({ layout, accessibility, hints, rtl }) {
       if (!first) return false
       ink.font = [css.fontStyle, css.fontWeight, css.fontSize, css.fontFamily].join(' ')
       ink.direction = css.direction
+      ink.textAlign = 'left'
       function bounds(line) {
         const m = ink.measureText(node.data.slice(line.start, line.end))
         // Reject incompatible fallback metrics instead of guessing a baseline.
@@ -206,7 +223,20 @@ async function inspect({ layout, accessibility, hints, rtl }) {
       if (!start || !end) return false
       const above = Math.max(0, top - start[0]),
         below = Math.max(0, end[1] - bottom)
-      if (!(above > 1 || below > 1)) return false
+      // Only use horizontal estimates for one visual run with matching advances.
+      let before = 0, after = 0
+      if (first === last && Number.isFinite(left) && css.letterSpacing === 'normal' &&
+          css.wordSpacing === '0px' && css.textOverflow !== 'ellipsis') {
+        range.setStart(node, first.start)
+        range.setEnd(node, first.end)
+        const boxes = range.getClientRects()
+        const m = ink.measureText(node.data.slice(first.start, first.end))
+        if (boxes.length === 1 && Math.abs(boxes[0].width - m.width) <= 0.5) {
+          before = Math.max(0, left - (boxes[0].left - m.actualBoundingBoxLeft))
+          after = Math.max(0, boxes[0].left + m.actualBoundingBoxRight - right)
+        }
+      }
+      if (!(above > 1 || below > 1 || before > 1 || after > 1)) return false
       advisory(
         el,
         'glyph-clip',
@@ -215,8 +245,10 @@ async function inspect({ layout, accessibility, hints, rtl }) {
           above.toFixed(1) +
           ' px, bottom ' +
           below.toFixed(1) +
-          ' px. Check the first and last lines in the screenshot.',
-        'Check vowel marks and dots in the rendered font. Try line-height: 1.5, add vertical padding or relax clipping on the label or its parent.',
+          ' px' +
+          (before > 1 || after > 1 ? ', left ' + before.toFixed(1) + ' px, right ' + after.toFixed(1) + ' px' : '') +
+          '. Check the first and last lines in the screenshot.',
+        'Check vowel marks and dots in the rendered font. Try line-height: 1.5, add padding at the affected edges or relax clipping on the label or its parent.',
       )
       return true
     }
