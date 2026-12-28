@@ -226,6 +226,27 @@ test('simple ICU short dates retain their argument name and multiplicity', () =>
     assert.deepEqual(Array.from(items, (i) => i.reason), reasons, source + ' / ' + translation)
   }
 })
+test('simple ICU short times retain their argument name and multiplicity', () => {
+  const samples = [
+    ['Departure {depart, time, short}', 'Départ', true],
+    ['Departure {depart, time, short}', 'Départ {other, time, short}', true],
+    ['Departure {depart, time, short}', '{depart,time,short} départ', false],
+    ['Departure {depart, time, short}', '{ depart , time , short } départ', false],
+    ['{start, time, short} to {end, time, short}', '{end,time,short} – {start,time,short}', false],
+    ['{depart,time,short} / {depart,time,short}', '{depart,time,short}', true],
+    ['{depart,time,short}', '{depart}', true],
+    ['{depart,time,short}', '{depart,date,short}', true],
+    ['{depart,time,long}', 'Départ', false],
+    ['{{depart, time, short}}', 'Literal', false],
+    ["'{depart, time, short}'", 'Literal', false],
+  ]
+  for (const [source, translation, expected] of samples) {
+    const { items } = compare({ msg: source }, { msg: translation })
+    const reasons = expected ? ['Review placeholder differences'] : []
+    assert.deepEqual(Array.from(items, (i) => i.reason), reasons, source + ' / ' + translation)
+  }
+})
+
 const cart = '{count, plural, one {# item} other {# items}} for {name}'
 for (const [translation, reviews] of [
   ['{name} için {count} ürün', 0],
