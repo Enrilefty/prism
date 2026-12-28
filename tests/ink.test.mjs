@@ -139,3 +139,24 @@ test('bounded ink measurement leaves the fallback review available', async (t) =
   assert.deepEqual(ink, [])
   assert.ok(result.issues.some((i) => i.rule === 'tight-script-lines'))
 })
+
+test('single-line side overhang is checked separately from vertical clipping', async t => {
+  for (const [text, side] of [['j\u0301ay', 'left'], ['leaf\u0301', 'right']]) {
+    const style = 'width:max-content;font:italic 64px/2 serif;white-space:nowrap'
+    const { page, ink } = await scan(t, '<div class="label" style="' + style + '">' + text + '</div>')
+    const overhang = await page.locator('.label').evaluate((el, side) => {
+      const ctx = document.createElement('canvas').getContext('2d')
+      ctx.font = 'italic 64px serif'
+      const m = ctx.measureText(el.textContent)
+      return side === 'left' ? m.actualBoundingBoxLeft : m.actualBoundingBoxRight - m.width
+    }, side)
+    if (overhang > 1.5) {
+      assert.equal(ink.length, 1)
+      assert.match(ink[0].description, new RegExp(side + ' [1-9]'))
+    }
+    for (const fix of ['padding-inline:24px', 'overflow:visible', 'overflow:auto']) {
+      const padded = await scan(t, '<div class="label" style="' + style + ';' + fix + '">' + text + '</div>')
+      assert.deepEqual(padded.ink, [])
+    }
+  }
+})
