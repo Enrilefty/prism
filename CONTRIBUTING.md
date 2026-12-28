@@ -2,17 +2,14 @@
 
 ## Choose a first contribution
 
-[Browse open tasks](https://github.com/ThamaraiselvanS2005/prism/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) and check the latest comments before starting. If someone is already working on a task, offer an independent check or pick another one.
+[Browse open tasks](https://github.com/ThamaraiselvanS2005/prism/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) or [find beginner issues on FirstIssue](https://firstissue.dev/explore?repo=ThamaraiselvanS2005/prism) and check the latest comments before starting. If someone is already working on a task, offer an independent check or pick another one.
 
 | If you know… | Try this | What to share |
 | --- | --- | --- |
 | Tamil | [Review the checkout wording](https://github.com/ThamaraiselvanS2005/prism/issues/3) | Explain what you expect after pressing the button. A comment is enough. |
-| Malayalam | [Check a missing payment amount](https://github.com/ThamaraiselvanS2005/prism/issues/21) | Two fictional JSON files and the checker output. Node 22+ is enough. |
 | Screen readers | [Follow the sample results](https://github.com/ThamaraiselvanS2005/prism/issues/23) | A repeatable manual check and what you heard. Use the online demo. |
-| CSS and Playwright | [Check a three-line Tamil label](https://github.com/ThamaraiselvanS2005/prism/issues/41) | Compare the same label at 100%, 150% and 200% text size. |
-| Node.js tests | [Test report-only mode](https://github.com/ThamaraiselvanS2005/prism/issues/55) | Verify that a missing Tamil variable stays visible in the report even when the command exits successfully. |
-| JavaScript and .NET formatting | [Detect a missing amount](https://github.com/ThamaraiselvanS2005/prism/issues/57) | Check that `{0:N2}` survives translation while doubled literal braces stay untouched. |
-| printf formatting | [Check reordered arguments](https://github.com/ThamaraiselvanS2005/prism/issues/54) | Show when a translator can safely move a number before a name. |
+| CSS and Playwright | [Check Arabic side clipping](https://github.com/ThamaraiselvanS2005/prism/issues/74) | Compare an RTL label with and without padding. Start from [PR #73](https://github.com/ThamaraiselvanS2005/prism/pull/73) until merged. |
+| Node.js tests | [Exercise the French plural baseline](https://github.com/ThamaraiselvanS2005/prism/issues/75) | Verify CLI exit codes when a translation loses a field. Start from [PR #72](https://github.com/ThamaraiselvanS2005/prism/pull/72) until merged. |
 
 For a test contribution, see [the keyboard disclosure example](https://github.com/ThamaraiselvanS2005/prism/pull/16). It checks the same control before and after interaction and keeps a second case unchanged to catch false positives.
 
