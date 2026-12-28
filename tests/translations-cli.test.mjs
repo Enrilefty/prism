@@ -137,3 +137,27 @@ test('a baseline cannot hide later damage to an unsupported ICU message', t => {
     }
   }
 })
+
+test('French ICU plural baseline passes when reordered and flags dropped fields or truncated braces', t => {
+  const source = '{count, plural, one {# file by {user}} other {# files by {user}}}'
+  const valid = '{count, plural, other {# fichiers de {user}} one {# fichier de {user}}}'
+  const files = text => pair(t, JSON.stringify({ msg: source }), JSON.stringify({ msg: text }))
+  const base = files(valid)
+  const unchanged = call(...base, '--baseline', ...base, '--fail-placeholders')
+  assert.equal(unchanged.status, 0, unchanged.stderr)
+  assert.equal(JSON.parse(unchanged.stdout).newBlocking, 0)
+  assert.doesNotMatch(unchanged.stdout + unchanged.stderr, /fichiers|fichier|file by/)
+
+  for (const broken of [valid.replace('{user}', ''), valid.slice(0, -1)]) {
+    const target = files(broken)
+    const normal = call(...target, '--baseline', ...base, '--fail-placeholders', '--keys')
+    const report = call(...target, '--baseline', ...base, '--fail-placeholders', '--keys', '--report-only')
+    assert.equal(normal.status, 1)
+    assert.equal(report.status, 0, report.stderr)
+    assert.equal(report.stdout, normal.stdout)
+    const data = JSON.parse(report.stdout)
+    assert.equal(data.newBlocking, 1)
+    assert.equal(data.reasons['Review placeholder differences'], 1)
+    assert.doesNotMatch(normal.stdout + report.stdout + normal.stderr + report.stderr, /fichiers|fichier|file by/)
+  }
+})
