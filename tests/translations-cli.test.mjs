@@ -121,3 +121,19 @@ test('block lost anonymous placeholders separately from unchanged phrases', t =>
     assert.equal(call(...args, '--fail-placeholders').status, 0)
   }
 })
+
+test('a baseline cannot hide later damage to an unsupported ICU message', t => {
+  const source = '{n, plural, offset:1 other {# files by {user}}}'
+  const good = '{n, plural, offset:1 other {# fichiers de {user}}}'
+  const files = text => pair(t, JSON.stringify({ msg: source }), JSON.stringify({ msg: text }))
+  const base = files(good)
+  for (const flag of ['--strict', '--fail-placeholders']) {
+    assert.equal(call(...base, '--baseline', ...base, flag).status, 0)
+    for (const text of [good.replace('{user}', ''), good.slice(0, -1)]) {
+      const r = call(...files(text), '--baseline', ...base, flag, '--keys')
+      assert.equal(r.status, 1)
+      assert.equal(JSON.parse(r.stdout).newBlocking, 1)
+      assert.ok(!r.stdout.includes('fichiers'))
+    }
+  }
+})

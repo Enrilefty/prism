@@ -105,6 +105,8 @@ node scripts/check-translations.mjs proposed/en.json proposed/fr.json --baseline
 
 Exit 0 allows existing findings and fixes. Exit 1 means at least one new blocking path and reason. Exit 2 still means invalid input or configuration. An unchanged missing key passes. Fixing one key while losing another fails, even when totals match. Both pairs use the same flag policy.
 
-The summary retains the current total in `blocking`. In baseline mode it also reports `baselineBlocking`, `newBlocking` and `resolvedBlocking`. Locally, `--keys` adds `newItems` alongside the full `items`. An issue that changes wording at the same path with the same reason counts as existing. A changed reason counts as a resolution plus a new finding. Removing a key from both files is invisible to parity checks. Keep tests for keys used by your application.
+The summary retains the current total in `blocking`. In baseline mode it also reports `baselineBlocking`, `newBlocking` and `resolvedBlocking`. Locally, `--keys` adds `newItems` alongside the full `items`. For most findings, an issue that changes wording at the same path with the same reason counts as existing. A changed reason counts as a resolution plus a new finding. Removing a key from both files is invisible to parity checks. Keep tests for keys used by your application.
+
+Simple ICU plurals can include named fields such as `{user}` inside a branch. Branch order can change, but dropping a name or moving it to another selector triggers review. More complex syntax such as plural offsets still needs manual review. When an unsupported pattern causes a placeholder mismatch, editing either message renews the finding under `--strict` or `--fail-placeholders`. The comparison stays in memory and the report omits both messages.
 
 Use the PR base SHA each time so fixes stay fixed. Keep running the full comparison periodically. Use the full check for a new locale with no baseline.
