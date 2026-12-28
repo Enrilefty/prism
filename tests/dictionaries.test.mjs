@@ -84,6 +84,30 @@ test('interpolation uses style, multiplicity and variable names without requirin
       a,
     )
 })
+test('extension message fields are case-insensitive while keeping names and occurrence counts', () => {
+  const cases = [
+    ['Press $KEY$', 'Drücken', true],
+    ['Press $KEY$', 'Drücke $CODE$', true],
+    ['From $DEPART_2$ to $STOP$', 'À $stop$ depuis $Depart_2$', false],
+    ['$KEY$$KEY$', 'Taste $key$', true],
+    ['Join $A$$B$', '$b$$a$ verbinden', false],
+    ['Cost $$5 or $5.00', 'Coûte 5 dollars', false],
+    ['Cost $$ and $FEE$', 'Coûte des dollars', true],
+    ['Show $$KEY$$', 'Montrer $key$', false], // extra dollars do not erase the delimited name
+    ['Open $@CITY$ now', 'Ouvrir $@city$', false],
+    ['Price ${amount}', 'Prix $AMOUNT$', true],
+    ['Price ${amount}', 'Prix ${AMOUNT}', true], // brace syntax remains case-sensitive
+    ['Pay %1$s and $FEE$', '$fee$ puis %s', false],
+  ]
+  for (const [source, target, different] of cases) {
+    for (const [msg, translation] of [[source, target], [target, source]]) {
+      const { items } = compare({ hint: msg }, { hint: translation })
+      assert.deepEqual(Array.from(items, item => item.reason),
+        different ? ['Review placeholder differences'] : [], msg + ' / ' + translation)
+    }
+  }
+})
+
 test('printf positions preserve argument types, formats and multiplicity across reordering', () => {
   const samples = [
     ['%s has %d', '%2$d für %1$s', false],
