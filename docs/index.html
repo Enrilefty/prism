@@ -424,7 +424,7 @@
       ;(() => {
         // BEGIN generated catalog
         // File contents stay in the local UI. Neither dictionary is sent to the service.
-        function compareDictionaries(source, translation) {
+        function compareDictionaries(source, translation, manualMessages) {
           const kind = (value) => (value === null ? 'null' : Array.isArray(value) ? 'array' : typeof value)
           const isBranch = (value) => kind(value) === 'object' || kind(value) === 'array'
           // Validate before comparison so a deep/oversized unmatched branch cannot bypass the budget.
@@ -462,10 +462,11 @@
           const token =
             /%%|(?<!\{)\{\}(?!\})|\{\{\s*(?:-\s*)?[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*(?:\s*,\s*number)?\s*\}\}|\{\{(?=\{)|\{\{?[a-zA-Z_]\w*:[+-]?\d*[,_]?(?:\.\d+)?[dfeEgG%]\}|\{\{?\d+:[NnCc]\d*\}|(?<!['{$%\\])\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*,\s*date\s*,\s*short\s*\}(?!\})|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|<[\w.-]+>|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiuxX]|%(?:[1-9]\d*\$)?@|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
           // A flat ICU plural uses one argument, regardless of the number of branches.
-          // Leave nested messages, quoting, offsets and mixed interpolation for review.
-          function simplePlurals(text) {
+          // For simple named fields keep a separate signature for each selector.
+          // Deeper nesting, quoting, offsets and mixed interpolation need manual review.
+          function simplePlurals(text, tokens) {
             const header = /\{\s*([\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*)\s*,\s*plural\s*,/gu
-            const branch = /\s*(zero|one|two|few|many|other|=\d+)\s*\{([^{}']*)\}/y
+            const branch = /\s*(zero|one|two|few|many|other|=\d+)\s*\{((?:[^{}']|\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\})*)\}/uy
             const end = /\s*\}/y
             let result = '', start = 0
             for (const match of text.matchAll(header)) {
@@ -480,17 +481,26 @@
               }
               if (depth || /['{$%\\]/.test(text[match.index - 1] || '')) return null
               const seen = new Set()
+              const fields = []
               let pos = match.index + match[0].length
               while (true) {
                 branch.lastIndex = pos
                 const part = branch.exec(text)
                 if (!part) break
-                if (seen.has(part[1]) || part[2].search(token) !== -1) return null
+                if (seen.has(part[1])) return null
+                const names = []
+                for (const [field] of part[2].matchAll(token)) {
+                  if (!field.startsWith('{') || field.startsWith('{{')) return null
+                  names.push(field.replace(/\s/g, ''))
+                }
+                fields.push([part[1], names.sort()])
                 seen.add(part[1])
                 pos = branch.lastIndex
               }
               end.lastIndex = pos
               if (!seen.has('other') || !end.test(text) || text[end.lastIndex] === '}') return null
+              if (fields.some(([, names]) => names.length))
+                tokens.push('plural:' + JSON.stringify([match[1], fields.sort(([a], [b]) => a < b ? -1 : 1)]))
               result += text.slice(start, match.index) + '{' + match[1] + '}'
               start = end.lastIndex
             }
@@ -499,7 +509,7 @@
           function signature(text) {
             const tokens = []
             let nextIndex = 1
-            const normalized = simplePlurals(text)
+            const normalized = simplePlurals(text, tokens)
             if (normalized === null) return 'manual:' + text
             for (const [raw] of normalized.matchAll(token)) {
               if (raw === '%%' || (raw.startsWith('{{') && !raw.endsWith('}}'))) continue
@@ -568,7 +578,13 @@
               const key = path.join('.')
               const raw =
                 /^(?:common|app|actions?|auth|errors?|messages?|checkout|cart|booking|account|header|footer|nav|menu|form|buttons?|labels?|i18n|translation|home|profile|settings|validation|product)[.:][a-z][\w-]*(?:\.[a-z][\w-]*)*$/i
-              if (signature(a) !== signature(b)) add(path, 'Review placeholder differences')
+              const expected = signature(a), actual = signature(b)
+              if (expected !== actual) {
+                add(path, 'Review placeholder differences')
+                // Compare unsupported patterns privately. Never attach message text to a report.
+                if (manualMessages && (expected.startsWith('manual:') || actual.startsWith('manual:')))
+                  manualMessages.set(items.at(-1), [a, b])
+              }
               if (
                 (text === key && text !== a.trim()) ||
                 (raw.test(text) && !/\.(?:org|net|edu|com|io|dev|app|js|json|html|pdf)$/i.test(text))

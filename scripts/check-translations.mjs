@@ -42,8 +42,9 @@ async function run(args) {
   }
   if (!target || source.startsWith('--') || target.startsWith('--') ||
       flags.some(f => !['--strict', '--fail-placeholders', '--keys', '--report-only'].includes(f))) throw Error(usage)
+  const manualMessages = baseline ? new WeakMap() : undefined
   const { items, total } = catalog.compareDictionaries(
-    await load(source, 'source'), await load(target, 'translation'))
+    await load(source, 'source'), await load(target, 'translation'), manualMessages)
   const reasons = {}
   for (const { reason } of items) reasons[reason] = (reasons[reason] || 0) + 1
   const review = items.filter(i => i.reason.startsWith('Review ')).length
@@ -54,8 +55,8 @@ async function run(args) {
   if (baseline) {
     // Compare paths and reasons, so fixing one gap cannot hide a new gap elsewhere.
     const before = catalog.compareDictionaries(
-      await load(baseline[0], 'baseline source'), await load(baseline[1], 'baseline translation'))
-    const identity = ({ key, reason }) => JSON.stringify([key, reason])
+      await load(baseline[0], 'baseline source'), await load(baseline[1], 'baseline translation'), manualMessages)
+    const identity = item => JSON.stringify([item.key, item.reason, manualMessages.get(item)])
     const previous = new Set(before.items.filter(blocks).map(identity))
     result.baselineBlocking = previous.size
     const added = current.filter(item => !previous.delete(identity(item)))

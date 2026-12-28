@@ -384,3 +384,13 @@ test('narrow dialog separates a literal key from a nested key with the keyboard'
   await page.keyboard.press('Escape')
   assert.equal(await page.locator('#catalog').isVisible(), false)
 })
+
+test('ICU plural branches retain their own named fields', () => {
+  const msg = '{count, plural, one {# file by {user}} other {# files by {user}}}'
+  const fr = '{count, plural, other {# fichiers de {user}} one {# fichier de {user}}}'
+  for (const [translation, expected] of [
+    [fr, 0], [fr.replace('{user}', ''), 1], [fr.replace('{user}', '{author}'), 1],
+    [fr.slice(0, -1), 1], [fr.replace('{user}', '{user} {user}'), 1],
+    [fr.replace('{user}', '{user, number}'), 1],
+  ]) assert.equal(compare({ msg }, { msg: translation }).items.length, expected, translation)
+})
