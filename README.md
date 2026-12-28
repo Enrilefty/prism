@@ -152,6 +152,8 @@ Use **Website** for an authorized server-rendered HTTPS page. Under Languages, o
 
 Set **Font sampling** to 8, 16 or 32 for layout scans. A font substitution deserves inspection. English action candidates are suggestions for a fluent reviewer. The translation file tool accepts two UTF-8 JSON objects with nested structures. Duplicate keys, missing keys, type conflicts and mismatched placeholders are reported. It cannot assess grammar, translate text or fully validate ICU patterns.
 
+In browser-extension message strings, `$KEY$` and `$key$` name the same field. Fields can move in a translation, but dropping or renaming one is flagged for review. Ordinary prices such as `$5` and literal dollars (`$$`) are not named fields. Compare the message text, not the extension manifest.
+
 For printf placeholders, Prism compares the argument position and format. A translation can reorder `%s has %d` as `%2$d für %1$s` because the name is still argument 1 and the number is argument 2.
 
 [First scan](START-HERE.md) · [Manual accessibility and phone checks](docs/MANUAL-CHECKS.md) · [Maintenance](docs/MAINTENANCE.md) · [MIT license](LICENSE)
