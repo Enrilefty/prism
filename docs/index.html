@@ -506,11 +506,11 @@
             }
             return result + text.slice(start)
           }
-          function signature(text) {
+          function signatureTokens(text, allowIcuPlural = true) {
             const tokens = []
             let nextIndex = 1
             const normalized = simplePlurals(text, tokens)
-            if (normalized === null) return 'manual:' + text
+            if (normalized === null || (!allowIcuPlural && normalized !== text)) return null
             for (const [raw] of normalized.matchAll(token)) {
               if (raw === '%%' || (raw.startsWith('{{') && !raw.endsWith('}}'))) continue
               const indexed = /^%\[(\d+)\]/.exec(raw)
@@ -524,7 +524,38 @@
                 tokens.push(raw.replace(/\s/g, ''))
               }
             }
-            return JSON.stringify(tokens.sort())
+            return tokens.sort()
+          }
+          function signature(text) {
+            const tokens = signatureTokens(text)
+            return tokens === null ? 'manual:' + text : JSON.stringify(tokens)
+          }
+          function tokenCounts(text) {
+            const tokens = signatureTokens(text, false)
+            if (tokens === null) return null
+            const counts = new Map()
+            for (const name of tokens) counts.set(name, (counts.get(name) || 0) + 1)
+            return counts
+          }
+          const pluralCategory = /^(?:zero|one|two|few|many|other|=\d+)$/
+          function sharedPluralTokens(source, names) {
+            if (names.length < 2 || !names.every((key) => pluralCategory.test(key) && typeof source[key] === 'string'))
+              return null
+            let required = null
+            for (const key of names) {
+              const counts = tokenCounts(source[key])
+              if (!counts || !counts.size) return null
+              if (!required) required = counts
+              else {
+                for (const [name, min] of required) {
+                  const next = counts.get(name) || 0
+                  if (!next) required.delete(name)
+                  else if (next < min) required.set(name, next)
+                }
+                if (!required.size) return null
+              }
+            }
+            return required
           }
           const pluralPart = /(?:^|[._])(zero|one|two|few|many|other|=\d+)$/
           // Plural categories vary by locale. Report shape differences for review only.
@@ -562,9 +593,15 @@
                 const other = !missing && Object.hasOwn(b, key) ? b[key] : undefined
                 compare(a[key], other, [...path, key], plurals.has(key))
               }
+              const required = !missing && kind(a) === 'object' ? sharedPluralTokens(a, names) : null
               for (const key of Object.keys(b || {}))
                 if (!Object.hasOwn(a, key)) {
                   add([...path, key], plurals.has(key) ? 'Review extra plural form' : 'Extra key')
+                  if (required && pluralCategory.test(key) && typeof b[key] === 'string') {
+                    const actual = tokenCounts(b[key])
+                    if (actual && [...required].some(([name, min]) => (actual.get(name) || 0) < min))
+                      add([...path, key], 'Review placeholder differences')
+                  }
                 }
               return
             }

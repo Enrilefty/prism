@@ -309,6 +309,77 @@ test('plural branches and i18next suffixes remain manual review candidates', () 
   assert.equal(r.items.length, 4)
   assert(r.items.every((i) => i.reason.startsWith('Review') && i.reason.includes('plural form')))
 })
+test('nested plural target-only forms review missing placeholders required by every source form', () => {
+  const check = (a, b) => Array.from(compare(a, b).items, ({ key, reason }) => ({ key, reason }))
+  const source = { files: { one: '{count} file', other: '{count} files' } }
+  const missing = { files: { one: '{count} plik', few: 'pliki', many: '{count} plików', other: '{count} pliku' } }
+  assert.deepEqual(check(source, missing), [
+    { key: 'files › few', reason: 'Review extra plural form' },
+    { key: 'files › few', reason: 'Review placeholder differences' },
+    { key: 'files › many', reason: 'Review extra plural form' },
+  ])
+  const restored = { files: { ...missing.files, few: '{count} pliki' } }
+  assert.deepEqual(check(source, restored), [
+    { key: 'files › few', reason: 'Review extra plural form' },
+    { key: 'files › many', reason: 'Review extra plural form' },
+  ])
+  const optional = { files: { one: 'One file', other: '{count} files' } }
+  assert.deepEqual(
+    check(optional, { files: { one: 'Jeden plik', few: 'pliki', many: '{count} plików', other: '{count} pliku' } }),
+    [
+      { key: 'files › few', reason: 'Review extra plural form' },
+      { key: 'files › many', reason: 'Review extra plural form' },
+    ],
+  )
+  const mixed = { files: { one: 'One file for {user}', other: '{count} files for {user}' } }
+  assert.deepEqual(
+    check(mixed, { files: { one: 'Jeden plik dla {user}', few: 'pliki', other: '{count} pliku dla {user}' } }),
+    [
+      { key: 'files › few', reason: 'Review extra plural form' },
+      { key: 'files › few', reason: 'Review placeholder differences' },
+    ],
+  )
+  assert.deepEqual(
+    check(mixed, {
+      files: { one: 'Jeden plik dla {user}', few: 'pliki dla {user}', other: '{count} pliku dla {user}' },
+    }),
+    [{ key: 'files › few', reason: 'Review extra plural form' }],
+  )
+  // Keep ordinary objects, flat suffixes, target-only non-plural keys, and ICU text unchanged.
+  assert.deepEqual(
+    check(
+      { panel: { title: '{count} files', subtitle: '{count} total' } },
+      { panel: { title: '{count} plików', subtitle: '{count} razem', note: 'brak' } },
+    ),
+    [{ key: 'panel › note', reason: 'Extra key' }],
+  )
+  assert.deepEqual(
+    check(
+      { files: { one: '{count} file', other: '{count} files', label: '{count} total' } },
+      { files: { one: '{count} plik', few: 'pliki', other: '{count} pliku', label: '{count} razem' } },
+    ),
+    [{ key: 'files › few', reason: 'Review extra plural form' }],
+  )
+  assert.deepEqual(
+    check(
+      { files_one: '{count} file', files_other: '{count} files' },
+      { files_one: '{count} plik', files_few: 'pliki', files_other: '{count} pliku' },
+    ),
+    [{ key: 'files_few', reason: 'Review extra plural form' }],
+  )
+  assert.deepEqual(
+    check(source, { files: { one: '{count} plik', other: '{count} pliku', note: 'brak' } }),
+    [{ key: 'files › note', reason: 'Extra key' }],
+  )
+  const icu = '{count, plural, one {# file} other {# files}}'
+  assert.deepEqual(
+    check(
+      { files: { one: icu, other: icu } },
+      { files: { one: icu, few: 'pliki', other: icu } },
+    ),
+    [{ key: 'files › few', reason: 'Review extra plural form' }],
+  )
+})
 test('reject invalid roots and excessive nesting on either side, including extra branches', () => {
   for (const value of [[], null, 'text', false, 3])
     assert.throws(() => compare({}, value), /JSON object/)
