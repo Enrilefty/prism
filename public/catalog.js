@@ -35,7 +35,7 @@ function compareDictionaries(source, translation, manualMessages) {
   // .NET indexed numeric fields support N and C with optional precision.
   // Consume doubled opening braces first so {{{amount:.2f}}} still counts once.
   const token =
-    /%%|(?<!\{)\{\}(?!\})|\{\{\s*(?:-\s*)?[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*(?:\s*,\s*number)?\s*\}\}|\{\{(?=\{)|\{\{?[a-zA-Z_]\w*:[+-]?\d*[,_]?(?:\.\d+)?[dfeEgG%]\}|\{\{?\d+:[NnCc]\d*\}|(?<!['{$%\\])\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*,\s*date\s*,\s*short\s*\}(?!\})|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|<[\w.-]+>|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiuxX]|%(?:[1-9]\d*\$)?@|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
+    /%%|(?<!\{)\{\}(?!\})|\{\{\s*(?:-\s*)?[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*(?:\s*,\s*number)?\s*\}\}|\{\{(?=\{)|\{\{?[a-zA-Z_]\w*:[+-]?\d*[,_]?(?:\.\d+)?[dfeEgG%]\}|\{\{?\d+:[NnCc]\d*\}|(?<!['{$%\\])\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*,\s*(?:date|time)\s*,\s*short\s*\}(?!\})|[$%]?\{\s*[\p{L}\p{N}_][\p{L}\p{N}\p{M}_.-]*\s*\}|%\[[1-9]\d*\][sdf]|%(?:\([\w.-]+\)|<[\w.-]+>|\d+\$)?[-+0]?\d*(?:\.\d+)?[sdfiuxX]|%(?:[1-9]\d*\$)?@|(?<![\p{L}\p{N}\p{M}_:/]):[a-zA-Z_]\w*/gu
   // A flat ICU plural uses one argument, regardless of the number of branches.
   // For simple named fields keep a separate signature for each selector.
   // Deeper nesting, quoting, offsets and mixed interpolation need manual review.
