@@ -64,13 +64,28 @@ test('a clipping ancestor counts, even when the leaf permits visible overflow', 
   )
 })
 
-test('a tall middle line is not mistaken for a clipped outer line', async (t) => {
-  const { ink } = await scan(
-    t,
-    `<div class="label" style="white-space:pre;line-height:.9;padding:8px">x\nம்\nx</div>`,
-  )
-  assert.deepEqual(ink, [])
-})
+for (const size of [16, 24, 32]) {
+  for (const spacing of ['normal', '.9']) {
+    test(`no outer clipping warning for a tall middle line at ${size}px with ${spacing} line height`, async (t) => {
+      const style = `white-space:pre;font-size:${size}px;line-height:${spacing};padding:8px`
+      const { page, ink } = await scan(t, `<div class="label" style="${style}">x\nம்\nx</div>`)
+      const tops = await page.locator('.label').evaluate((el) => {
+        const node = el.firstChild
+        const range = document.createRange()
+        let start = 0
+        return node.data.split('\n').map((line) => {
+          range.setStart(node, start)
+          range.setEnd(node, start + line.length)
+          start += line.length + 1
+          return range.getBoundingClientRect().top
+        })
+      })
+      assert.equal(tops.length, 3)
+      assert.ok(tops[0] < tops[1] && tops[1] < tops[2], 'expected three distinct lines')
+      assert.deepEqual(ink, [])
+    })
+  }
+}
 
 test('respect disabled layout, hidden labels and unsupported vertical writing', async (t) => {
   const html = `<div class="label">${label}</div>`
