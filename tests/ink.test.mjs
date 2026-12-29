@@ -160,3 +160,72 @@ test('single-line side overhang is checked separately from vertical clipping', a
     }
   }
 })
+
+test('Arabic RTL single-line side clipping agrees with outside pixel strips and padded control', async t => {
+  const page = await browser.newPage({ offline: true, viewport: { width: 800, height: 600 } })
+  t.after(() => page.close())
+  const text = 'المرور'
+  const strip = 24
+  for (const pad of [0, 24]) {
+    await page.setContent(`<!doctype html><html lang="ar" dir="rtl"><title>Arabic Ink</title>
+      <style>
+        body { margin: 80px; background: #fff; color: #000; }
+        .parent { width: 120px; }
+        .label { display: inline-block; width: max-content; font: italic 64px/2 serif;
+          white-space: nowrap; padding-inline: ${pad}px; border: 0; overflow: hidden; }
+      </style>
+      <body><div class="parent"><div class="label" id="ar" lang="ar" dir="rtl">${text}</div></div></body></html>`)
+    const target = page.locator('#ar')
+    await page.evaluate(() => document.fonts.ready)
+    const box = await target.boundingBox()
+    const leftClip = { x: Math.max(0, box.x - strip), y: box.y, width: strip, height: box.height }
+    const rightClip = { x: box.x + box.width, y: box.y, width: strip, height: box.height }
+
+    await target.evaluate((el) => { el.style.overflow = 'hidden' })
+    const leftHidden = await page.screenshot({ clip: leftClip })
+    const rightHidden = await page.screenshot({ clip: rightClip })
+    const hiddenInk = (await analyze(page, { layout: true, accessibility: false })).issues.filter(
+      (i) => i.rule === 'glyph-clip',
+    )
+
+    await target.evaluate((el) => { el.style.overflow = 'visible' })
+    assert.deepEqual(await target.boundingBox(), box)
+    const leftVisible = await page.screenshot({ clip: leftClip })
+    const rightVisible = await page.screenshot({ clip: rightClip })
+    const visibleInk = (await analyze(page, { layout: true, accessibility: false })).issues.filter(
+      (i) => i.rule === 'glyph-clip',
+    )
+
+    const leftChanged = !leftHidden.equals(leftVisible)
+    const rightChanged = !rightHidden.equals(rightVisible)
+    assert.deepEqual(visibleInk, [])
+
+    if (pad === 0) {
+      const overhang = await target.evaluate((el) => {
+        const ctx = document.createElement('canvas').getContext('2d')
+        ctx.font = 'italic 64px serif'
+        ctx.direction = 'rtl'
+        const m = ctx.measureText(el.textContent)
+        return {
+          left: m.actualBoundingBoxLeft - m.width,
+          right: m.actualBoundingBoxRight,
+        }
+      })
+      if (overhang.left > 1.5 || overhang.right > 1.5) {
+        assert.equal(hiddenInk.length, 1)
+        if (overhang.left > 1.5) {
+          assert.equal(leftChanged, true)
+          assert.match(hiddenInk[0].description, /left [1-9]/)
+        }
+        if (overhang.right > 1.5) {
+          assert.equal(rightChanged, true)
+          assert.match(hiddenInk[0].description, /right [1-9]/)
+        }
+      }
+    } else {
+      assert.equal(leftChanged, false)
+      assert.equal(rightChanged, false)
+      assert.deepEqual(hiddenInk, [])
+    }
+  }
+})
