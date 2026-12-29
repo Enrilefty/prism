@@ -9,8 +9,8 @@
 | Tamil | [Review the checkout wording](https://github.com/ThamaraiselvanS2005/prism/issues/3) | Explain what you expect after pressing the button. A comment is enough. |
 | Screen readers | [Follow the sample results](https://github.com/ThamaraiselvanS2005/prism/issues/23) | A repeatable manual check and what you heard. Use the online demo. |
 | CSS and Playwright | [Check Arabic side clipping](https://github.com/ThamaraiselvanS2005/prism/issues/74) | Compare an RTL label with and without padding. |
-| Node.js tests | [Exercise the French plural baseline](https://github.com/ThamaraiselvanS2005/prism/issues/75) | Verify CLI exit codes when a translation loses a field. |
-| JavaScript | [Catch a missing departure time](https://github.com/ThamaraiselvanS2005/prism/issues/77) | Start with the Node.js reproduction in the issue and add a regression test for short times. |
+| Node.js tests | [Track a missing field across list items](https://github.com/ThamaraiselvanS2005/prism/issues/88) | Use two fictional entries to show why an unchanged error count can hide a new regression. Node.js 22+ is enough. |
+| JavaScript | [Investigate missing plural messages](https://github.com/ThamaraiselvanS2005/prism/issues/82) | Compare a missing message family with a single missing form. Share a proposal before changing how the CLI reports it. |
 | Qt translations | [Investigate lost train numbers and fares](https://github.com/ThamaraiselvanS2005/prism/issues/78) | Check when a numbered field can be distinguished from printf or a literal percentage. |
 
 For a test contribution, see [the keyboard disclosure example](https://github.com/ThamaraiselvanS2005/prism/pull/16). It checks the same control before and after interaction and keeps a second case unchanged to catch false positives.
