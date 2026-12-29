@@ -2,14 +2,13 @@
 
 ## Choose a first contribution
 
-[Browse open tasks](https://github.com/ThamaraiselvanS2005/prism/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22) or [find beginner issues on FirstIssue](https://firstissue.dev/explore?repo=ThamaraiselvanS2005/prism) and check the latest comments before starting. If someone is already working on a task, offer an independent check or pick another one.
+[Browse unassigned tasks](https://github.com/ThamaraiselvanS2005/prism/issues?q=is%3Aissue+is%3Aopen+no%3Aassignee+label%3A%22help+wanted%22) or [find beginner issues on FirstIssue](https://firstissue.dev/explore?repo=ThamaraiselvanS2005/prism) and check the latest comments before starting. If someone is already working on a task, offer an independent check or pick another one.
 
 | If you know… | Try this | What to share |
 | --- | --- | --- |
 | Tamil | [Review the checkout wording](https://github.com/ThamaraiselvanS2005/prism/issues/3) | Explain what you expect after pressing the button. A comment is enough. |
 | Screen readers | [Follow the sample results](https://github.com/ThamaraiselvanS2005/prism/issues/23) | A repeatable manual check and what you heard. Use the online demo. |
-| CSS and Playwright | [Check Arabic side clipping](https://github.com/ThamaraiselvanS2005/prism/issues/74) | Compare an RTL label with and without padding. |
-| Node.js tests | [Track a missing field across list items](https://github.com/ThamaraiselvanS2005/prism/issues/88) | Use two fictional entries to show why an unchanged error count can hide a new regression. Node.js 22+ is enough. |
+| Node.js tests | [Catch a missing byte count](https://github.com/ThamaraiselvanS2005/prism/issues/90) | Compare `%lld` with `%d` in a translated download message. Reproduce with Node.js 22+ and no packages. |
 | JavaScript | [Investigate missing plural messages](https://github.com/ThamaraiselvanS2005/prism/issues/82) | Compare a missing message family with a single missing form. Share a proposal before changing how the CLI reports it. |
 | Qt translations | [Investigate lost train numbers and fares](https://github.com/ThamaraiselvanS2005/prism/issues/78) | Check when a numbered field can be distinguished from printf or a literal percentage. |
 
