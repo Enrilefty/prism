@@ -207,8 +207,8 @@ test('Arabic RTL single-line side clipping agrees with outside pixel strips and 
         ctx.direction = 'rtl'
         const m = ctx.measureText(el.textContent)
         return {
-          left: m.actualBoundingBoxLeft,
-          right: m.actualBoundingBoxRight - m.width,
+          left: m.actualBoundingBoxLeft - m.width,
+          right: m.actualBoundingBoxRight,
         }
       })
       if (overhang.left > 1.5 || overhang.right > 1.5) {
