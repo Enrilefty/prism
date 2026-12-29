@@ -144,6 +144,13 @@ test('printf positions preserve argument types, formats and multiplicity across 
 })
 test('Apple %@ placeholders count as printf arguments', () => {
   const samples = [
+    ['Downloaded %lld bytes', 'Téléchargé', true],
+    ['Downloaded %lld bytes', '%lld octets téléchargés', false],
+    ['%lld of %lld', '%lld', true],
+    ['%lld bytes', '%d octets', true],
+    ['%@ saved %lld bytes', '%2$lld octets enregistrés par %1$@', false],
+    ['%@ saved %lld bytes', 'Enregistré par %1$@', true],
+    ['Type %%lld', 'Tapez', false],
     ['Welcome, %@', 'Bienvenue', true],
     ['Welcome, %@', 'Bienvenue, %@', false],
     ['%@ invited %@', '%@ a invité quelqu’un', true],
