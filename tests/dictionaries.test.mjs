@@ -30,6 +30,21 @@ test('dictionary validates paths, empty values, raw keys, extras and structural 
     assert.match(byKey.get(key), /Type mismatch/)
   assert.equal(result.items.length, 8)
 })
+test('zero-width spaces alone leave a translation empty without stripping text or joiners', () => {
+  const key = 'pay\u200bnow'
+  const source = { [key]: 'Pay now' }
+  for (const pay of ['\u200b', ' \u200b\u200b ', '\t\u200b\n\u00a0']) {
+    const { items } = compare(source, { [key]: pay })
+    assert.equal(items.length, 1)
+    assert.equal(items[0].key, key)
+    assert.equal(items[0].reason, 'Empty translation')
+  }
+  for (const pay of ['ชำระ\u200bเงิน', 'Payer', '\u200c', '\u200d', '\u2060']) {
+    const target = { [key]: pay }
+    assert.equal(compare(source, target).items.length, 0)
+    assert.equal(target[key], pay)
+  }
+})
 test('interpolation uses style, multiplicity and variable names without requiring named order', () => {
   const samples = [
     ['Hi {{name}} {id}', '{id} Hallo {{ name }}', false],

@@ -184,7 +184,11 @@ function compareDictionaries(source, translation, manualMessages) {
       return
     }
     if (missing) add(path, plural ? 'Review missing plural form' : 'Missing key')
-    else if (typeof a === 'string' && a.trim() && (b === null || (typeof b === 'string' && !b.trim())))
+    else if (
+      typeof a === 'string' &&
+      a.trim() &&
+      (b === null || (typeof b === 'string' && /^[\s\u200b]*$/u.test(b)))
+    )
       add(path, 'Empty translation')
     else if (kind(a) !== kind(b))
       add(path, 'Type mismatch · expected ' + kind(a) + ', received ' + kind(b))
